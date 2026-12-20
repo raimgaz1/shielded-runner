@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shielded Runner — a provably fair Zcash arcade game</title>
+<meta name="claude:search" content="Shielded Runner is a browser arcade runner game: a small courier robot dodges tracker drones and collects coins in three lanes for 75 seconds. Tracks are generated from Zcash block hashes, scores are submitted as ZIP-321 payment requests with an encrypted memo, and an organizer page verifies scores by replay and builds prize payouts. Neon night city look, endless-runner genre.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">◆</span> Shielded Runner</div>
+  <nav>
+    <button data-tab="play" class="active">Play</button>
+    <button data-tab="verify">Organizer: verify &amp; prizes</button>
+    <button data-tab="about">How Zcash is used</button>
+  </nav>
+</header>
+
+<main>
+<section id="tab-play" class="tab active">
+  <div id="menu" class="panel">
+    <h1>Deliver the notes before the next block.</h1>
+    <p class="lead">You are <b>Zee</b>, a courier robot. Collect coins, dodge the tracker drones, grab a <span class="cy">shield</span> to go unseen. One run lasts <b>75 seconds</b>, one Zcash block.</p>
+    <div class="modes">
+      <div class="mode">
+        <h3>Daily round</h3>
+        <p>The track is generated from the hash of a real Zcash block. Everyone gets the same track, nobody can know it before the block is mined.</p>
+        <button id="btn-daily" class="primary">Load today's block</button>
+        <div id="daily-status" class="small"></div>
+      </div>
+      <div class="mode">
+        <h3>Pick a block</h3>
+        <p>Height and hash of any Zcash block (from an explorer or <code>zcash-cli getblockhash</code>).</p>
+        <input id="in-height" placeholder="block height, e.g. 3168000" inputmode="numeric">
+        <input id="in-hash" placeholder="block hash (64 hex chars)">
+        <button id="btn-custom">Play this block</button>
+        <div id="custom-status" class="small"></div>
+      </div>
+      <div class="mode">
+        <h3>Practice</h3>
+        <p>Random track, just for fun. Practice runs can't go on the leaderboard.</p>
+        <button id="btn-practice">Practice run</button>
+      </div>
+    </div>
+    <p class="small">Controls: ↑ / ↓ or W / S. On a phone: tap the upper or lower half of the game. Space pauses.</p>
+  </div>
+
+  <div id="stage" class="hidden">
+    <canvas id="game" width="960" height="540"></canvas>
+    <div id="pause" class="overlay hidden">Paused. Press Space to continue.</div>
+    <div id="countdown" class="overlay hidden"></div>
+  </div>
+
+  <div id="result" class="panel hidden">
+    <h2 id="res-title">Run complete</h2>
+    <div class="stats" id="res-stats"></div>
+    <div id="res-submit">
+      <h3>Submit your score with a shielded Zcash payment</h3>
+      <p class="small">Your whole run (every lane change) is packed into the <b>encrypted memo</b> of a ZIP-321 payment request. Only the organizer can read it, and the organizer verifies your score by replaying the run on the same block.</p>
+      <div class="row">
+        <label>Nickname <input id="in-nick" maxlength="12" placeholder="letters, digits, _ -"></label>
+        <label>Your shielded address for a prize (optional) <input id="in-prize" placeholder="ztestsapling… or utest…"></label>
+      </div>
+      <div class="qrwrap">
+        <div id="qr"></div>
+        <div class="uri">
+          <div class="small">Memo (<span id="memo-bytes">0</span> / 512 bytes):</div>
+          <pre id="memo-text"></pre>
+          <div class="small">ZIP-321 payment request to the organizer:</div>
+          <pre id="uri-text"></pre>
+          <div class="btns">
+            <button id="btn-copy-uri">Copy payment link</button>
+            <a id="btn-open-uri" class="button" href="#">Open in wallet</a>
+            <button id="btn-copy-memo">Copy memo only</button>
+          </div>
+          <div id="addr-warn" class="small warn"></div>
+        </div>
+      </div>
+      <p class="small">Testnet only: pay with test coins (TAZ) from a testnet wallet such as Zingo or YWallet. The game never asks for your keys and never sends anything by itself.</p>
+    </div>
+    <div id="res-practice" class="small hidden">Practice runs use a random track, so they can't be verified. Play a daily round or a chosen block to submit a score.</div>
+    <div class="btns"><button id="btn-again" class="primary">Play again</button><button id="btn-watch">Watch my replay</button><button id="btn-menu">Menu</button></div>
+  </div>
+</section>
+
+<section id="tab-verify" class="tab">
+  <div class="panel">
+    <h2>Organizer: verify scores and pay prizes</h2>
+    <p>Paste the memos you received in your shielded wallet, one per line. Each run is replayed on the same block hash. A faked score fails because the replay gives a different number.</p>
+    <textarea id="memos" rows="7" placeholder="SR1|h=3168000|s=2405|n=RAIM|m=…"></textarea>
+    <div class="row">
+      <label>Block hash override (optional, if the explorer is unreachable) <input id="v-hash" placeholder="64 hex chars"></label>
+      <button id="btn-verify" class="primary">Verify all</button>
+      <button id="btn-sample">Load sample memos</button>
+    </div>
+    <div id="v-status" class="small"></div>
+    <table id="board" class="hidden"><thead><tr><th>#</th><th>Player</th><th>Block</th><th>Claimed</th><th>Replayed</th><th>Result</th><th></th></tr></thead><tbody></tbody></table>
+    <div id="prize" class="hidden">
+      <h3>Prize payout: one ZIP-321 request for the top 3</h3>
+      <div class="row">
+        <label>1st (TAZ) <input id="p1" value="0.5"></label>
+        <label>2nd (TAZ) <input id="p2" value="0.3"></label>
+        <label>3rd (TAZ) <input id="p3" value="0.2"></label>
+        <button id="btn-prize">Build payout request</button>
+      </div>
+      <div class="qrwrap"><div id="prize-qr"></div><div class="uri"><pre id="prize-uri"></pre><div id="prize-note" class="small"></div></div></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Organizer settings</h3>
+    <p class="small">Share the game with <code>?to=&lt;your shielded testnet address&gt;&amp;fee=0.001</code> so entries are paid to you. Current receiver:</p>
+    <pre id="org-addr"></pre>
+  </div>
+</section>
+
+<section id="tab-about" class="tab">
+  <div class="panel about">
+    <h2>How Zcash is used</h2>
+    <ol>
+      <li><b>Provably fair tracks from Zcash blocks.</b> The track is <code>SHA-256("ShieldRunner/v1/" + height + "/" + blockHash)</code>. The block hash can't be predicted before the block is mined, so nobody, not even the organizer, can prepare a run in advance. A daily round starts at every height divisible by 1152 (about one day of 75-second blocks).</li>
+      <li><b>Your run travels in an encrypted memo.</b> Every lane change is packed into about 100-200 bytes and put in the 512-byte memo of a <b>ZIP-321</b> payment request to the organizer's <b>shielded</b> address. Other players and blockchain observers can't see your nickname, score or moves; only the organizer, who holds the viewing key, can.</li>
+      <li><b>Scores are verified by replay.</b> The game engine is deterministic: integers only, no random numbers. The organizer pastes the memo, the engine replays it on the same block and must get the same score.</li>
+      <li><b>Prizes are one multi-payment ZIP-321 request.</b> The organizer builds a single <code>zcash:</code> URI with <code>address.1</code>, <code>amount.1</code>, <code>memo.1</code> … for the top three and pays them in one shielded transaction.</li>
+    </ol>
+    <h3>What stays private</h3>
+    <p>Who played, who paid, how much and what score: all inside shielded transactions. The leaderboard can be published with nicknames only. The game runs fully in your browser, sends nothing to any server except reading a public block hash, and never touches keys or seed phrases.</p>
+    <h3>The game itself</h3>
+    <p>Coins +10 (+20 while shielded). A tracker drone costs a life unless you are shielded (then +15 "unseen"). The purple memo gem is +50. Survive 75 seconds for <b>block confirmed +200</b>. The run gets faster as the block gets closer.</p>
+    <p class="small">Open source, MIT license. Built for Zcash Build Weekend Kazakhstan 2026. All art is drawn in code; characters are original.</p>
+  </div>
+</section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

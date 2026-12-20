@@ -1,0 +1,9 @@
+{
+  "name": "shielded-runner",
+  "version": "1.0.0",
+  "description": "Provably fair arcade runner on Zcash: tracks from block hashes, scores in encrypted ZIP-321 memos, verified by replay",
+  "type": "module",
+  "license": "MIT",
+  "scripts": { "test": "node --test test/*.test.mjs", "start": "npx --yes http-server -p 8080 ." },
+  "dependencies": {}
+}

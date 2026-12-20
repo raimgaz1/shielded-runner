@@ -1,0 +1,45 @@
+:root { --bg: #0b0819; --panel: #161033; --line: #2c2257; --txt: #ece9ff; --mut: #a9a3d6; --gold: #ffd24a; --cy: #5ff2ff; --red: #ff4d6d; --ok: #7dffa8; }
+* { box-sizing: border-box; }
+body { margin: 0; background: radial-gradient(circle at 50% -20%, #2a1a5c, var(--bg) 60%); color: var(--txt); font: 15px/1.5 Inter, system-ui, Arial, sans-serif; min-height: 100vh; }
+header { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--line); flex-wrap: wrap; gap: 8px; }
+.brand { font-weight: 800; font-size: 20px; letter-spacing: .5px; }
+.logo { color: var(--gold); }
+nav button { background: none; border: 1px solid transparent; color: var(--mut); }
+nav button.active { color: var(--txt); border-color: var(--line); background: var(--panel); }
+main { max-width: 1000px; margin: 0 auto; padding: 16px; }
+.tab { display: none; } .tab.active { display: block; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+h1 { font-size: 28px; margin: 0 0 8px; } h2 { margin-top: 0; } h3 { margin: 12px 0 6px; }
+.lead { color: var(--mut); font-size: 17px; }
+.cy { color: var(--cy); }
+.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin: 16px 0; }
+.mode { border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.mode p { color: var(--mut); margin: 0; flex: 1; }
+button, .button { background: #2a2058; color: var(--txt); border: 1px solid #3b2f78; border-radius: 10px; padding: 9px 14px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
+button:hover, .button:hover { border-color: var(--cy); }
+button.primary { background: var(--gold); color: #241800; border-color: var(--gold); }
+input, textarea { width: 100%; background: #0d0a22; color: var(--txt); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; }
+textarea { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+label { display: flex; flex-direction: column; gap: 4px; color: var(--mut); font-size: 13px; flex: 1; min-width: 200px; }
+.row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin: 10px 0; }
+.small { font-size: 13px; color: var(--mut); }
+.warn { color: var(--gold); }
+code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; }
+pre { background: #0d0a22; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; white-space: pre-wrap; word-break: break-all; font-size: 12px; margin: 4px 0 10px; }
+#stage { position: relative; }
+canvas { width: 100%; height: auto; display: block; border-radius: 16px; border: 1px solid var(--line); touch-action: none; background: #0d0b24; }
+.overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; background: rgba(8,6,20,.55); border-radius: 16px; }
+.overlay#countdown { font-size: 90px; color: var(--gold); background: transparent; text-shadow: 0 4px 24px #000; pointer-events: none; }
+.hidden { display: none !important; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 10px 0 16px; }
+.stat { background: #0d0a22; border: 1px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; }
+.stat b { display: block; font-size: 24px; color: var(--gold); }
+.qrwrap { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+#qr, #prize-qr { background: #fff; padding: 10px; border-radius: 12px; line-height: 0; }
+#qr img, #prize-qr img { width: 210px; height: 210px; image-rendering: pixelated; }
+.uri { flex: 1; min-width: 260px; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); font-size: 14px; }
+td.ok { color: var(--ok); font-weight: 700; } td.bad { color: var(--red); font-weight: 700; }
+.about li { margin-bottom: 10px; }
